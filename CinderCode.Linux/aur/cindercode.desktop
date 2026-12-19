@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Cinder Code
+Comment=AI coding workspace & desktop assistant
+Exec=/usr/bin/cindercode
+Icon=cindercode
+Terminal=false
+Categories=Development;IDE;Utility;
+StartupWMClass=CinderCode

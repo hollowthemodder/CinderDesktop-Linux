@@ -1,0 +1,127 @@
+<Window x:Class="CinderInstaller.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="Cinder Code Setup" Width="580" Height="515" ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen" Icon="pack://application:,,,/icon.png"
+        Background="{StaticResource Bg}" Foreground="{StaticResource Text}" FontFamily="Segoe UI" FontSize="13.5">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="40" ResizeBorderThickness="0" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </shell:WindowChrome.WindowChrome>
+
+    <Border Background="{StaticResource Bg}" BorderBrush="#333333" BorderThickness="1">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="40"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Custom dark title bar -->
+            <DockPanel Grid.Row="0" Background="#131313">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Button Style="{StaticResource CaptionBtn}" Content="&#xE921;" Click="Min_Click"/>
+                    <Button Style="{StaticResource CaptionClose}" Content="&#xE8BB;" Click="Cancel_Click"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                    <Image Source="pack://application:,,,/icon.png" Width="16" Height="16" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <TextBlock x:Name="WindowTitleText" Text="Cinder Code Setup" Foreground="{StaticResource Muted}" FontSize="12" VerticalAlignment="Center"/>
+                </StackPanel>
+            </DockPanel>
+
+            <!-- Hero banner with warm ember ambient glow -->
+            <Border Grid.Row="1" BorderBrush="{StaticResource Border}" BorderThickness="0,1,0,1" Padding="24,20">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#2B1C16" Offset="0"/>
+                        <GradientStop Color="#1C1716" Offset="0.5"/>
+                        <GradientStop Color="#161616" Offset="1"/>
+                    </LinearGradientBrush>
+                </Border.Background>
+                <StackPanel>
+                    <DockPanel>
+                        <Border DockPanel.Dock="Right" Background="#24201E" BorderBrush="#3D312C" BorderThickness="1"
+                                CornerRadius="8" Padding="10,4" VerticalAlignment="Top">
+                            <TextBlock Text="v1.0.0 · Win x64" FontFamily="Cascadia Mono, Consolas" FontSize="11" Foreground="#D79F8A"/>
+                        </Border>
+                        <StackPanel Orientation="Horizontal">
+                            <Border Width="54" Height="54" CornerRadius="14" Background="#2F211B" BorderBrush="#52362B" BorderThickness="1" Margin="0,0,15,0" Padding="8">
+                                <Image Source="pack://application:,,,/icon.png" RenderOptions.BitmapScalingMode="HighQuality"/>
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock x:Name="HeadingText" Text="Install Cinder Code" FontSize="22" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="SubHeadingText" Text="AI coding workspace &amp; desktop assistant" FontSize="13" Foreground="{StaticResource Muted}" Margin="0,3,0,0"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </DockPanel>
+
+                    <StackPanel x:Name="FeaturePills" Orientation="Horizontal" Margin="0,14,0,0">
+                        <Border Background="#222222" BorderBrush="#333333" BorderThickness="1" CornerRadius="6" Padding="9,3" Margin="0,0,8,0">
+                            <TextBlock Text="Chat + Code Modes" FontSize="11.5" Foreground="{StaticResource Muted}"/>
+                        </Border>
+                        <Border Background="#222222" BorderBrush="#333333" BorderThickness="1" CornerRadius="6" Padding="9,3" Margin="0,0,8,0">
+                            <TextBlock Text="Cloud &amp; Local LLMs" FontSize="11.5" Foreground="{StaticResource Muted}"/>
+                        </Border>
+                        <Border Background="#222222" BorderBrush="#333333" BorderThickness="1" CornerRadius="6" Padding="9,3">
+                            <TextBlock Text="Editor · Terminal · Browser" FontSize="11.5" Foreground="{StaticResource Muted}"/>
+                        </Border>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Content card -->
+            <Border Grid.Row="2" Background="{StaticResource Card}" BorderBrush="{StaticResource Border}" BorderThickness="1"
+                    CornerRadius="12" Padding="20" Margin="22,18,22,0">
+                <Grid>
+                    <!-- Install options -->
+                    <StackPanel x:Name="InstallPanel">
+                        <TextBlock Text="INSTALL LOCATION" Foreground="{StaticResource Muted}" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                        <Grid Margin="0,0,0,16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="PathBox" VerticalContentAlignment="Center" FontFamily="Cascadia Mono, Consolas" FontSize="12"/>
+                            <Button x:Name="BrowseBtn" Grid.Column="1" Content="Browse…" Margin="8,0,0,0" Click="Browse_Click"/>
+                        </Grid>
+
+                        <Border Background="#151515" BorderBrush="#282828" BorderThickness="1" CornerRadius="9" Padding="14,12" Margin="0,0,0,14">
+                            <StackPanel>
+                                <CheckBox x:Name="DesktopCheck" Content="Create Desktop shortcut" IsChecked="True" Margin="0,0,0,10"/>
+                                <CheckBox x:Name="StartMenuCheck" Content="Create Start Menu shortcut" IsChecked="True" Margin="0,0,0,10"/>
+                                <CheckBox x:Name="LaunchCheck" Content="Launch Cinder Code when setup finishes" IsChecked="True"/>
+                            </StackPanel>
+                        </Border>
+
+                        <DockPanel x:Name="ProgressHeader" Visibility="Collapsed" Margin="0,0,0,6">
+                            <TextBlock x:Name="ProgressPct" DockPanel.Dock="Right" Text="0%" FontFamily="Cascadia Mono, Consolas" FontSize="11.5" Foreground="{StaticResource Accent}"/>
+                            <TextBlock x:Name="StatusText" Foreground="{StaticResource Muted}" FontSize="12" TextTrimming="CharacterEllipsis"/>
+                        </DockPanel>
+                        <ProgressBar x:Name="Progress" Minimum="0" Maximum="100" Value="0" Height="8" Visibility="Collapsed"/>
+                        <TextBlock x:Name="IdleStatusText" Foreground="{StaticResource Muted}" FontSize="12" TextWrapping="Wrap"/>
+                    </StackPanel>
+
+                    <!-- Uninstall options -->
+                    <StackPanel x:Name="UninstallPanel" Visibility="Collapsed">
+                        <TextBlock x:Name="UninstallTargetText" TextWrapping="Wrap" Margin="0,0,0,16" LineHeight="20"/>
+                        <Border Background="#151515" BorderBrush="#282828" BorderThickness="1" CornerRadius="9" Padding="14,12" Margin="0,0,0,14">
+                            <CheckBox x:Name="PurgeDataCheck" Content="Also delete saved settings, API keys, and chat sessions"/>
+                        </Border>
+                        <TextBlock x:Name="UninstallStatus" Foreground="{StaticResource Muted}" FontSize="12" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Footer -->
+            <DockPanel Grid.Row="3" Margin="22,16,22,18">
+                <TextBlock x:Name="FooterHint" DockPanel.Dock="Left" Text="Installs for current user · No admin needed"
+                           Foreground="#7E7E7E" FontSize="11.5" VerticalAlignment="Center"/>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button x:Name="CancelBtn" Content="Cancel" Margin="0,0,10,0" MinWidth="88" Click="Cancel_Click"/>
+                    <Button x:Name="ActionBtn" Content="Install" Style="{StaticResource PrimaryButton}" MinWidth="136" Click="Action_Click"/>
+                </StackPanel>
+            </DockPanel>
+        </Grid>
+    </Border>
+</Window>

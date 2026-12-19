@@ -1,0 +1,74 @@
+<Window x:Class="AgentCode.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Settings" Width="1040" Height="700" MinWidth="820" MinHeight="560"
+        WindowStartupLocation="CenterOwner" ResizeMode="CanResizeWithGrip"
+        Icon="pack://application:,,,/CinderCode;component/Assets/icon.png"
+        Background="{DynamicResource Bg}" Foreground="{DynamicResource Text}" FontFamily="{DynamicResource UiFont}" FontSize="14">
+    <Grid Margin="18">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="235"/>
+            <ColumnDefinition Width="18"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Left searchable grouped sidebar -->
+        <Border Background="{DynamicResource SideBg}" BorderBrush="{DynamicResource Border}" BorderThickness="1" CornerRadius="{DynamicResource CardCornerRadius}" Padding="8">
+            <DockPanel>
+                <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
+                    <TextBlock x:Name="SearchHint" Text="Search settings…" Foreground="{DynamicResource Muted}" FontSize="12.5"
+                               IsHitTestVisible="False" VerticalAlignment="Center" Margin="10,0,0,0" Panel.ZIndex="1"/>
+                    <TextBox x:Name="SettingsSearchBox" FontSize="12.5" Padding="8,6" TextChanged="SettingsSearch_TextChanged"/>
+                </Grid>
+
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel x:Name="NavHost"/>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+
+        <!-- Right content area -->
+        <Grid Grid.Column="2">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Notification banner -->
+            <Border x:Name="ToastBanner" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Border}" BorderThickness="1"
+                    CornerRadius="{DynamicResource AppCornerRadius}" Padding="12,8" Margin="0,0,0,10" Visibility="Collapsed">
+                <TextBlock x:Name="ToastText" FontSize="12.5" TextWrapping="Wrap"/>
+            </Border>
+
+            <!-- Dynamic section host / search results host -->
+            <ScrollViewer x:Name="ContentScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,2,10,0">
+                <ContentPresenter x:Name="SectionHost"/>
+            </ScrollViewer>
+
+            <!-- Dedicated Providers tab (non-outer-scroll so left list + Add/Remove stay pinned) -->
+            <Grid x:Name="ProvidersTabHost" Grid.Row="1" Visibility="Collapsed"/>
+        </Grid>
+
+        <!-- Footer -->
+        <DockPanel Grid.Row="1" Grid.ColumnSpan="3" Margin="0,14,0,0">
+            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Content="Import…" Click="Import_Click" Padding="10,5" FontSize="12" Margin="0,0,6,0"/>
+                <Button Content="Export…" Click="Export_Click" Padding="10,5" FontSize="12" Margin="0,0,6,0"/>
+                <Button Content="Reset all" Click="ResetAll_Click" Padding="10,5" FontSize="12" Margin="0,0,12,0"/>
+                <Border x:Name="UnsavedPill" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Accent}" BorderThickness="1"
+                        CornerRadius="6" Padding="8,3" Visibility="Collapsed" VerticalAlignment="Center">
+                    <TextBlock Text="Unsaved changes" FontSize="11.5" Foreground="{DynamicResource Accent}"/>
+                </Border>
+            </StackPanel>
+
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Cancel" Click="Cancel_Click" Margin="0,0,10,0" MinWidth="80"/>
+                <Button Content="Save &amp; apply" Style="{StaticResource PrimaryButton}" Click="Save_Click" MinWidth="110"/>
+            </StackPanel>
+        </DockPanel>
+    </Grid>
+</Window>

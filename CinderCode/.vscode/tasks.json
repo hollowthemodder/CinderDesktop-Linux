@@ -1,0 +1,7 @@
+﻿{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "build", "type": "process", "command": "dotnet", "args": ["build", "CinderCode.csproj"], "group": { "kind": "build", "isDefault": true }, "problemMatcher": "$msCompile" },
+    { "label": "run", "type": "process", "command": "dotnet", "args": ["run", "--project", "CinderCode.csproj"], "problemMatcher": "$msCompile" }
+  ]
+}

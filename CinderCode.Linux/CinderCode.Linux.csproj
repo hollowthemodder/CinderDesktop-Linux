@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>AgentCode</RootNamespace>
+    <AssemblyName>CinderCode</AssemblyName>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <ApplicationManifest />
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Include="System.IO" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.2.8" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.2.8" />
+    <PackageReference Include="Tmds.DBus.Protocol" Version="0.21.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="..\CinderCode\Assets\icon.png" Link="Assets\icon.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\CinderCode\PlatformHost.cs" Link="Core\PlatformHost.cs" />
+    <Compile Include="..\CinderCode\Storage.cs" Link="Core\Storage.cs" />
+    <Compile Include="..\CinderCode\SettingsModels.cs" Link="Core\SettingsModels.cs" />
+    <Compile Include="..\CinderCode\Agent.cs" Link="Core\Agent.cs" />
+    <Compile Include="..\CinderCode\GitService.cs" Link="Core\GitService.cs" />
+    <Compile Include="..\CinderCode\HookRunner.cs" Link="Core\HookRunner.cs" />
+    <Compile Include="..\CinderCode\McpManager.cs" Link="Core\McpManager.cs" />
+    <Compile Include="..\CinderCode\UsageLedger.cs" Link="Core\UsageLedger.cs" />
+    <Compile Include="..\CinderCode\Llm\AnthropicClient.cs" Link="Core\Llm\AnthropicClient.cs" />
+    <Compile Include="..\CinderCode\Llm\GoogleAuth.cs" Link="Core\Llm\GoogleAuth.cs" />
+    <Compile Include="..\CinderCode\Llm\Models.cs" Link="Core\Llm\Models.cs" />
+    <Compile Include="..\CinderCode\Llm\OpenAiCompatibleClient.cs" Link="Core\Llm\OpenAiCompatibleClient.cs" />
+    <Compile Include="..\CinderCode\Addons\AddonManager.cs" Link="Core\Addons\AddonManager.cs" />
+    <Compile Include="..\CinderCode\Tools\ToolRunner.cs" Link="Core\Tools\ToolRunner.cs" />
+  </ItemGroup>
+
+</Project>

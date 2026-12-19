@@ -1,0 +1,45 @@
+# Maintainer: Your Name <you@example.com>
+pkgname=cindercode-bin
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="AI coding workspace and desktop assistant (precompiled x64 binary)"
+arch=('x86_64')
+url="https://github.com/hollowthemodder/CinderDesktop-Linux"
+license=('MIT')
+provides=('cindercode')
+conflicts=('cindercode' 'cindercode-git')
+depends=(
+  'fontconfig'
+  'freetype2'
+  'libx11'
+  'libice'
+  'libsm'
+  'libxext'
+  'libxrandr'
+  'libxrender'
+  'libxi'
+  'libxcursor'
+  'mesa'
+  'ttf-font'
+)
+optdepends=(
+  'git: git panel and repository tools'
+  'ollama: local LLM runtime'
+)
+# Critical for .NET PublishSingleFile binaries: stripping removes the embedded bundle trailer.
+options=('!strip' '!debug')
+
+source_x86_64=("${pkgname}-${pkgver}.tar.gz::${url}/releases/download/${pkgver}/CinderCode-linux-x64.tar.gz"
+               "cindercode.desktop")
+sha256sums_x86_64=('4a589169532e5a2c58c7e5e86dfb2fe727f1040e04ed97b4b465f23f4ce40909'
+                   '6b7de3ef03bbdf9a68135848400e28fc481402dc3d2438a0414c8e19b6a2920b')
+
+package() {
+  install -Dm755 "${srcdir}/CinderCode" "${pkgdir}/usr/lib/cindercode/CinderCode"
+  install -Dm644 "${srcdir}/icon.png" "${pkgdir}/usr/lib/cindercode/icon.png"
+  install -Dm644 "${srcdir}/icon.png" "${pkgdir}/usr/share/icons/hicolor/256x256/apps/cindercode.png"
+  install -Dm644 "${srcdir}/cindercode.desktop" "${pkgdir}/usr/share/applications/cindercode.desktop"
+
+  install -d "${pkgdir}/usr/bin"
+  ln -s /usr/lib/cindercode/CinderCode "${pkgdir}/usr/bin/cindercode"
+}
