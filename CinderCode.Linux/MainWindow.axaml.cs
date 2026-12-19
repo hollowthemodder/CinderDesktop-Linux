@@ -31,6 +31,7 @@ public partial class MainWindow : Window
     readonly Agent _agent = new();
     readonly List<AttachmentItem> _pendingAttachments = new();
     readonly Dictionary<string, LinuxToolCard> _toolCards = new();
+    LinuxWorkGroup _currentWorkGroup;
     CancellationTokenSource _cts;
 
     LinuxTerminalPanel _termPanel;
@@ -367,6 +368,7 @@ public partial class MainWindow : Window
         var sec = (int)(DateTime.UtcNow - _turnStartUtc).TotalSeconds;
         StatusText.Text = $"{SpinFrames[_spinStep]}  {_baseStatusText}  ({sec}s)  · esc to stop";
         StatusText.IsVisible = true;
+        _currentWorkGroup?.SetElapsed(sec);
     }
 
     void UpdateUsageRing()
@@ -1056,13 +1058,16 @@ public partial class MainWindow : Window
     {
         Transcript.Children.Clear();
         _toolCards.Clear();
+        _currentWorkGroup = null;
         foreach (var m in _cur.Messages)
         {
-            if (m.Role == "user") RenderUser(m);
+            if (m.Role == "user") { _currentWorkGroup = null; RenderUser(m); }
             else if (m.Role == "assistant") RenderAssistant(m);
             else if (_toolCards.TryGetValue(m.ToolCallId, out var card))
                 card.SetDone(m.Text, m.IsError);
         }
+        _currentWorkGroup?.MarkFinished(null);
+        _currentWorkGroup = null;
         RebuildEmptyState();
     }
 
@@ -1152,6 +1157,7 @@ public partial class MainWindow : Window
 
     void RenderUser(ChatMsg msg)
     {
+        _currentWorkGroup = null;
         var cardStack = new StackPanel { Spacing = 6 };
         if (msg.Attachments is { Count: > 0 })
         {
@@ -1285,9 +1291,14 @@ public partial class MainWindow : Window
     void AppendToolCard(ToolCall c)
     {
         if (_toolCards.ContainsKey(c.Id)) return;
+        if (_currentWorkGroup == null)
+        {
+            _currentWorkGroup = new LinuxWorkGroup();
+            Transcript.Children.Add(_currentWorkGroup);
+        }
         var card = new LinuxToolCard(c);
         _toolCards[c.Id] = card;
-        Transcript.Children.Add(card);
+        _currentWorkGroup.AddTool(c, card);
     }
 
     void FinishToolCard(ToolCall c, ToolResult res)
@@ -1532,6 +1543,9 @@ public partial class MainWindow : Window
         finally
         {
             RemoveStream();
+            var elapsedSec = Math.Max(1, (int)(DateTime.UtcNow - _turnStartUtc).TotalSeconds);
+            _currentWorkGroup?.MarkFinished(elapsedSec);
+            _currentWorkGroup = null;
             _busy = false;
             _statusTimer.Stop();
             UpdateSendButtonVisual();
@@ -1547,6 +1561,82 @@ public partial class MainWindow : Window
     {
         try { Process.Start(new ProcessStartInfo("xdg-open", path) { UseShellExecute = false }); }
         catch { }
+    }
+}
+
+internal sealed class LinuxWorkGroup : Border
+{
+    readonly TextBlock _titleText = new() { Text = "Working… 0s", FontSize = 12.5, Foreground = CTheme.Muted, VerticalAlignment = VerticalAlignment.Center };
+    readonly TextBlock _outerArrow = new() { Text = "▾", FontSize = 11, Foreground = CTheme.Muted, VerticalAlignment = VerticalAlignment.Center };
+    readonly TextBlock _summaryText = new() { Text = "Working", FontSize = 12.5, Foreground = CTheme.Muted, VerticalAlignment = VerticalAlignment.Center };
+    readonly TextBlock _innerArrow = new() { Text = "▾", FontSize = 11, Foreground = CTheme.Muted, VerticalAlignment = VerticalAlignment.Center };
+    readonly StackPanel _rowsHost = new() { Spacing = 2, Margin = new Thickness(12, 4, 0, 0), IsVisible = true };
+    readonly StackPanel _innerBody = new() { Spacing = 4, Margin = new Thickness(12, 4, 0, 0), IsVisible = true };
+    readonly HashSet<string> _categories = new();
+    bool _outerOpen = true;
+    bool _innerOpen = true;
+
+    public LinuxWorkGroup()
+    {
+        Margin = new Thickness(0, 2, 0, 6);
+        Padding = new Thickness(4, 2);
+
+        var outerHdr = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 6,
+            Cursor = new Cursor(StandardCursorType.Hand),
+            Children = { _titleText, _outerArrow }
+        };
+        outerHdr.PointerPressed += (_, _) =>
+        {
+            _outerOpen = !_outerOpen;
+            _innerBody.IsVisible = _outerOpen;
+            _outerArrow.Text = _outerOpen ? "▾" : "▸";
+        };
+
+        var innerHdr = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 6,
+            Cursor = new Cursor(StandardCursorType.Hand),
+            Children = { _summaryText, _innerArrow }
+        };
+        innerHdr.PointerPressed += (_, _) =>
+        {
+            _innerOpen = !_innerOpen;
+            _rowsHost.IsVisible = _innerOpen;
+            _innerArrow.Text = _innerOpen ? "▾" : "▸";
+        };
+
+        _innerBody.Children.Add(innerHdr);
+        _innerBody.Children.Add(_rowsHost);
+        Child = new StackPanel { Spacing = 2, Children = { outerHdr, _innerBody } };
+    }
+
+    public void SetElapsed(int seconds)
+    {
+        _titleText.Text = $"Working… {seconds}s";
+    }
+
+    public void MarkFinished(int? seconds)
+    {
+        _titleText.Text = seconds.HasValue ? $"Worked for {seconds.Value}s" : "Worked";
+    }
+
+    public void AddTool(ToolCall c, LinuxToolCard card)
+    {
+        var cat = c.Name switch
+        {
+            "read_file" or "list_dir" or "search_files" => "Explored",
+            "run_command" => "ran commands",
+            "edit_file" or "write_file" or "delete_file" => "edited files",
+            "browser_navigate" or "browser_inspect" or "browser_click" or "browser_type" or "browser_screenshot" => "used browser",
+            _ => "ran tools"
+        };
+        _categories.Add(cat);
+        _summaryText.Text = string.Join(", ", _categories);
+        _rowsHost.Children.Add(card);
     }
 }
 
@@ -1603,6 +1693,7 @@ internal sealed class LinuxToolCard : Border
         left.Children.Add(_dot);
         left.Children.Add(new TextBlock { Text = DisplayName(c.Name), FontSize = 12.5, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center });
         left.Children.Add(new TextBlock { Text = ToolRunner.Summarize(c.Name, c.ArgsJson), FontFamily = CTheme.Mono, FontSize = 11.5, Foreground = CTheme.Muted, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 420, VerticalAlignment = VerticalAlignment.Center });
+        AppendDiffCounts(left, c);
         hdr.Children.Add(left);
         hdr.PointerPressed += (_, _) => { _open = !_open; _body.IsVisible = _open; _arrow.Text = _open ? "▾" : "▸"; };
 
@@ -1611,6 +1702,30 @@ internal sealed class LinuxToolCard : Border
         _body.Children.Add(_outputBox);
 
         Child = new StackPanel { Children = { hdr, _approvalHost, _body } };
+    }
+
+    static void AppendDiffCounts(StackPanel row, ToolCall c)
+    {
+        if (string.IsNullOrWhiteSpace(c.ArgsJson)) return;
+        try
+        {
+            using var doc = JsonDocument.Parse(c.ArgsJson);
+            var root = doc.RootElement;
+            if (c.Name == "edit_file" && root.TryGetProperty("old_text", out var oldEl) && root.TryGetProperty("new_text", out var newEl))
+            {
+                int del = (oldEl.GetString() ?? "").Split('\n').Length;
+                int add = (newEl.GetString() ?? "").Split('\n').Length;
+                row.Children.Add(new TextBlock { Text = $"+{add}", FontFamily = CTheme.Mono, FontSize = 11.5, Foreground = CTheme.Green, VerticalAlignment = VerticalAlignment.Center });
+                row.Children.Add(new TextBlock { Text = $"-{del}", FontFamily = CTheme.Mono, FontSize = 11.5, Foreground = CTheme.Red, VerticalAlignment = VerticalAlignment.Center });
+            }
+            else if (c.Name == "write_file" && root.TryGetProperty("content", out var contEl))
+            {
+                int add = (contEl.GetString() ?? "").Split('\n').Length;
+                row.Children.Add(new TextBlock { Text = $"+{add}", FontFamily = CTheme.Mono, FontSize = 11.5, Foreground = CTheme.Green, VerticalAlignment = VerticalAlignment.Center });
+                row.Children.Add(new TextBlock { Text = "-0", FontFamily = CTheme.Mono, FontSize = 11.5, Foreground = CTheme.Red, VerticalAlignment = VerticalAlignment.Center });
+            }
+        }
+        catch { }
     }
 
     static Control BuildArgsView(ToolCall c)
